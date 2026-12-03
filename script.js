@@ -47,7 +47,7 @@ $('#iss').onclick=()=>toast('Edisi pertama, dan hanya dicetak satu eksemplar: un
 const TM=[{b:'repeating-linear-gradient(90deg,#b8d3ee 0 22px,#fbf3dc 22px 44px)',f:'#3f1a10'},{b:'#3f1a10',f:'#fbf3dc'},{b:'#fbf3dc',f:'#3f1a10'},{b:'#3f1a10',f:'#fbf3dc'},{b:'#fbf3dc',f:'#3f1a10'},{b:'linear-gradient(transparent 34%,#3f1a10 34%),repeating-linear-gradient(90deg,#b8d3ee 0 22px,#fbf3dc 22px 44px)',f:'#3f1a10'}];
 const stamp=()=>`<div class="stamp"><div><b>1ST</b>MENSIVE</div></div>`;
 const VW=[
-()=>`<div class="v v1 fc"><div class="fi" id="fi"><div class="ff"><div class="vis"><img id="cut" src="${P.cover}" width="529" height="640" alt="">${stamp()}</div><div class="paper"><span class="kk">POSTCARD 01 · ONE MONTH WITH YOU</span><h2>FIRST MENSIVE,<i>always you.</i></h2><p>${T(C.intro)}</p><br><button class="btn" id="oc">OPEN THIS CARD</button></div></div><div class="fb"><div class="pb"><div class="pm">POSTED<br>${fmt(end)}<br>WITH LOVE</div><div style="position:absolute;right:14px;top:18px;transform:rotate(-5deg)" id="st2">${stamp().replace('class="stamp"','class="stamp" style="position:relative"')}</div><span class="kk">THE BACK OF THE CARD</span><p>${T(C.backNote)}</p><div class="ln">To: ${C.toName}</div><div class="ln">From: ${C.fromName}</div><div class="ln">${fmt(end)}</div><button class="btn" id="ob">BALIK KARTU ↺</button></div></div></div></div>`,
+()=>`<div class="v v1 fc"><div class="fi" id="fi"><div class="ff"><div class="vis"><img id="cut" src="${P.cover}" width="529" height="640" alt="">${stamp()}</div><div class="paper"><span class="kk">POSTCARD 01 · ONE MONTH WITH YOU</span><h2>${NW} ${N>1?'MONTHS':'MONTH'},<i>always you.</i></h2><p>${T(C.intro)}</p><br><button class="btn" id="oc">OPEN THIS CARD</button></div></div><div class="fb"><div class="pb"><div class="pm">POSTED<br>${fmt(end)}<br>WITH LOVE</div><div style="position:absolute;right:14px;top:18px;transform:rotate(-5deg)" id="st2">${stamp().replace('class="stamp"','class="stamp" style="position:relative"')}</div><span class="kk">THE BACK OF THE CARD</span><p>${T(C.backNote)}</p><div class="ln">To: ${C.toName}</div><div class="ln">From: ${C.fromName}</div><div class="ln">${fmt(end)}</div><button class="btn" id="ob">BALIK KARTU ↺</button></div></div></div></div>`,
 ()=>`<div class="v v2"><div class="fr" id="fr"><img src="${P.framed}" alt=""></div><div class="col2"><span class="kk">POSTCARD 02 · A LITTLE ABOUT US</span><h2>OUR STORY,<i>so far.</i></h2><p>${T(C.story)}</p><div class="chs">${C.chips.map((c,i)=>`<button class="chp" data-i="${i}">${T(c[0])}</button>`).join('')}</div></div></div>`,
 ()=>`<div class="v v3"><div class="col2"><span class="kk">POSTCARD 03 · WHAT I LIKE ABOUT YOU</span><h2>MY FAVORITE<i>things about you.</i></h2><p>Ketuk setiap label untuk membaca catatannya.</p></div><div class="lbs">${C.loves.map((l,i)=>`<button class="lbn" data-i="${i}" style="--r:${(Math.random()*8-4).toFixed(1)}deg">${l[0]}</button>`).join('')}</div></div>`,
 ()=>`<div class="v v4"><div class="col2"><span class="kk">POSTCARD 04 · WHY WE KEEP CHOOSING US</span><h2>WHY WE'RE<i>still here.</i></h2></div><div class="paper"><ul class="rl">${C.reasons.map((r,i)=>`<li data-i="${i}"><h4><b>${NO(i)}</b>${T(r[0])}</h4><p>${T(r[1])}</p></li>`).join('')}</ul></div></div>`,
@@ -72,3 +72,21 @@ let tx=null;vw.addEventListener('touchstart',e=>tx=e.target.closest('#md,#en')?n
 // ambient + tap pop
 setInterval(()=>{if(document.hidden)return;const h=document.createElement('span');h.className='fd';h.textContent=rnd(['✦','○','✉','·']);const d=8+Math.random()*6;h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*16}px;animation-duration:${d}s;--dx:${(Math.random()-.5)*100}px`;$('#fx').appendChild(h);setTimeout(()=>h.remove(),d*1000)},1000);
 addEventListener('pointerdown',e=>{if(e.target.closest('#md,#en'))return;const p=document.createElement('span');p.className='pp';p.textContent=rnd(['✦','♥','+']);p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),900)});
+
+// ===== musik latar =====
+(()=>{
+ const lagu=new Audio('music/lagu.mp3'); // ganti nama file lagu di sini
+ lagu.loop=true;lagu.volume=.5;
+ const b=document.createElement('button');
+ b.id='msc';
+ b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:75;width:46px;height:46px;border-radius:50%;border:2px solid #fbf3dc;background:#6a1a22;color:#fbf3dc;font-size:20px;box-shadow:0 4px 12px #0006';
+ const ikon=()=>{const nyala=!lagu.paused&&!lagu.muted;b.textContent=nyala?'🎵':'🔇';b.setAttribute('aria-label',nyala?'Matikan musik':'Nyalakan musik')};
+ const putar=()=>lagu.play().catch(()=>{});
+ b.onclick=()=>{if(lagu.paused){lagu.muted=false;putar()}else lagu.muted=!lagu.muted};
+ lagu.onplay=lagu.onpause=lagu.onvolumechange=ikon;
+ document.body.appendChild(b);ikon();
+ const ev=['click','touchend','keydown'];
+ const mulai=e=>{if(e.target===b)return;lagu.play().then(()=>ev.forEach(n=>removeEventListener(n,mulai,true))).catch(()=>{})};
+ ev.forEach(n=>addEventListener(n,mulai,true));
+ putar(); // coba langsung nyala
+})();
